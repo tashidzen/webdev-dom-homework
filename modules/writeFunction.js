@@ -7,8 +7,13 @@ export function writeFunction() {
     const enteredComment = document.querySelector('.add-form-text');
     const writeButton = document.querySelector('.add-form-button');
     const addForm = document.querySelector('.add-form');
-    const originalHTMLForm = addForm.innerHTML;
+
     const originalBackgroundForm = addForm.style.background;
+    const loadingMessage = document.createElement('div');
+    loadingMessage.textContent = 'Комментарий добавляется...';
+    loadingMessage.style.display = 'none';
+    addForm.parentNode.appendChild(loadingMessage);
+
     let currentDate = new Date();
 
     writeButton.addEventListener('click', () => {
@@ -21,8 +26,10 @@ export function writeFunction() {
         }
 
         addForm.disabled = true;
-        addForm.textContent = 'Комментарий добавляется...';
+        addForm.style.display = 'none';
         addForm.style.background = 'none';
+        loadingMessage.style.display = 'block';
+        loadingMessage.style.marginTop = '30px';
 
         const verifiedName = replace(name);
         const verifiedComment = replace(comment);
@@ -43,9 +50,10 @@ export function writeFunction() {
                 return fetchFunc(false);
             })
             .then(() => {
-                addForm.disabled = false;
-                addForm.innerHTML = originalHTMLForm;
+                loadingMessage.style.display = 'none';
                 addForm.style.background = originalBackgroundForm;
+                addForm.style.display = '';
+                addForm.disabled = false;
                 enteredName.value = '';
                 enteredComment.value = '';
             });
