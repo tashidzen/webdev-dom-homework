@@ -40,22 +40,54 @@ export function writeFunction() {
             text: verifiedComment,
             likes: 0,
             isLiked: false,
+            forceError: true, // Добавляем forceError: true для тестирования 500-х ошибок
         };
 
         fetch('https://wedev-api.sky.pro/api/v1/natalya-gromova/comments', {
             method: 'POST',
             body: JSON.stringify(newComment),
         })
+            .then((response) => {
+                console.log('POST Response status:', response.status);
+
+                if (response.status === 400) {
+                    throw new Error('Проблемы в тексте или запросе');
+                }
+                if (response.status === 500) {
+                    throw new Error('Сервер сломался');
+                }
+                if (!response.ok) {
+                    throw new Error('Ошибка сети');
+                }
+                return response.json();
+            })
             .then(() => {
                 return fetchFunc(false);
             })
             .then(() => {
+                enteredName.value = '';
+                enteredComment.value = '';
+            })
+            .catch((error) => {
+                if (error.message === 'Проблемы в тексте или запросе') {
+                    alert(
+                        'Имя и комментарий должны быть не короче 3 символов.',
+                    );
+                } else if (error.message === 'Сервер сломался') {
+                    alert('Сервер сломался, попробуйте позже.');
+                } else {
+                    alert(
+                        'Кажется, у вас сломался интернет, попробуйте позже.',
+                    );
+                }
+
+                console.log(error);
+            })
+            .finally(() => {
                 loadingMessage.style.display = 'none';
                 addForm.style.background = originalBackgroundForm;
                 addForm.style.display = '';
                 addForm.disabled = false;
-                enteredName.value = '';
-                enteredComment.value = '';
             });
     });
 }
