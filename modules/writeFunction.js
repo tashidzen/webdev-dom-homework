@@ -1,6 +1,7 @@
 import { formatDate } from './formatDate.js';
 import { replace } from './replaceAll.js';
 import { fetchFunc } from './fetchFunc.js';
+import { host, token } from './api.js';
 
 export function writeFunction() {
     const enteredName = document.querySelector('.add-form-name');
@@ -15,6 +16,10 @@ export function writeFunction() {
     addForm.parentNode.appendChild(loadingMessage);
 
     let currentDate = new Date();
+
+    if (writeButton.hasAttribute('data-listener-added')) {
+        return;
+    }
 
     writeButton.addEventListener('click', () => {
         const name = enteredName.value;
@@ -43,8 +48,11 @@ export function writeFunction() {
             forceError: true, // Добавляем forceError: true для тестирования 500-х ошибок
         };
 
-        fetch('https://wedev-api.sky.pro/api/v1/natalya-gromova/comments', {
+        fetch(`${host}/comments`, {
             method: 'POST',
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
             body: JSON.stringify(newComment),
         })
             .then((response) => {
@@ -90,4 +98,6 @@ export function writeFunction() {
                 addForm.disabled = false;
             });
     });
+
+    writeButton.setAttribute('data-listener-added', 'true');
 }
