@@ -1,5 +1,6 @@
 import { renderComments } from './renderComments.js';
 import { updateComments } from './comments.js';
+import { host } from './api.js';
 
 export const fetchFunc = (showLoading = true) => {
     if (showLoading) {
@@ -8,7 +9,7 @@ export const fetchFunc = (showLoading = true) => {
             'Пожалуйста, подождите, комментарии загружаются...';
     }
 
-    return fetch('https://wedev-api.sky.pro/api/v1/natalya-gromova/comments')
+    return fetch(`${host}/comments`)
         .then((response) => {
             if (response.status === 400) {
                 throw new Error(
