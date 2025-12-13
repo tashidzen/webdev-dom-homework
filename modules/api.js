@@ -22,7 +22,6 @@ export function login(login, password) {
         }),
     }).then((response) => {
         return response.json().then((data) => {
-            // Проверяем, есть ли ошибка в ответе
             if (response.ok) {
                 return data;
             } else {

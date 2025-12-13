@@ -3,6 +3,7 @@ import { formatDate } from './formatDate.js';
 import { loginFunc } from './login.js';
 import { token, name } from './api.js';
 import { writeFunction } from './writeFunction.js';
+import { answerClick } from './answer.js';
 
 export function renderComments(comments) {
     const container = document.querySelector('.container');
@@ -14,6 +15,12 @@ export function renderComments(comments) {
         allComments = document.createElement('ul');
         allComments.className = 'comments';
         container.appendChild(allComments);
+    }
+
+    const oldAddForm = document.querySelector('.add-form');
+
+    if (oldAddForm) {
+        oldAddForm.remove();
     }
 
     const addFormHtml = `
@@ -71,9 +78,17 @@ export function renderComments(comments) {
         container.insertAdjacentHTML('beforeend', addFormHtml);
         initLikes();
         writeFunction();
+        answerClick();
     } else {
         container.insertAdjacentHTML('beforeend', loginLink);
         const loginBtn = document.querySelector('.loginBtn');
+        const likeStatus = document.querySelectorAll('.like-button');
+        for (const likeStat of likeStatus) {
+            likeStat.addEventListener('click', () => {
+                alert('Сначала авторизуйтесь');
+            });
+        }
+
         loginBtn.addEventListener('click', () => {
             loginFunc();
         });
